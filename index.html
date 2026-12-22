@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实验报告助手 · 从原始实验数据到可核查的报告草稿</title>
+  <meta name="description" content="上传实验数据表，自动完成数据审计、描述统计与假设检验、图表与规范图注，并按实验报告结构生成可编辑的 Word 草稿与质量检查清单。所有计算在浏览器本地完成。">
+  <meta name="theme-color" content="#F4F1EA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%232F6BFF'/%3E%3Cpath d='M14.5 8h7M16 8v6.2L10.8 24a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L20 14.2V8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M13 21.5l3-2.5 2.5 1.8L22 17.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" id="brand-home" aria-label="实验报告助手 首页">
+        <svg class="brand-logo" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2F6BFF"/>
+          <path d="M14.5 8h7M16 8v6.2L10.8 24a3 3 0 0 0 2.6 4.5h9.2a3 3 0 0 0 2.6-4.5L20 14.2V8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 21.5l3-2.5 2.5 1.8L22 17.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="22" cy="17.5" r="1.4" fill="#fff"/>
+        </svg>
+        <span class="brand-text">
+          <strong>实验报告助手</strong>
+          <span class="brand-sub">Experiment Report Writer</span>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="privacy-chip" title="数据解析、统计计算与导出全部在当前浏览器完成，文件不会被上传">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          本地计算 · 数据不出浏览器
+        </span>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-guide">使用说明</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="工作流步骤">
+    <ol class="stepper-list" id="stepper">
+      <li><button class="step-btn" type="button" data-step="1"><span class="num">01</span><span class="step-text"><b>导入数据</b><i>上传、拖入或粘贴表格</i></span></button></li>
+      <li><button class="step-btn" type="button" data-step="2"><span class="num">02</span><span class="step-text"><b>数据字典与审计</b><i>变量角色 · 数据质量</i></span></button></li>
+      <li><button class="step-btn" type="button" data-step="3"><span class="num">03</span><span class="step-text"><b>统计与图表</b><i>描述统计 · 检验 · 图注</i></span></button></li>
+      <li><button class="step-btn" type="button" data-step="4"><span class="num">04</span><span class="step-text"><b>报告草稿</b><i>编辑 · 实时预览 · Word</i></span></button></li>
+      <li><button class="step-btn" type="button" data-step="5"><span class="num">05</span><span class="step-text"><b>质量检查与导出</b><i>逐项复核 · 交付包</i></span></button></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="page">
+    <section class="step-panel" id="panel-1" data-panel="1" aria-label="导入数据"></section>
+    <section class="step-panel" id="panel-2" data-panel="2" aria-label="数据字典与审计" hidden></section>
+    <section class="step-panel" id="panel-3" data-panel="3" aria-label="统计与图表" hidden></section>
+    <section class="step-panel" id="panel-4" data-panel="4" aria-label="报告草稿" hidden></section>
+    <section class="step-panel" id="panel-5" data-panel="5" aria-label="质量检查与导出" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>实验报告助手 · 按 <code>experiment-report-writer</code> skill 的工作流实现：数据字典 → 质量审计 → 统计与图表 → 报告草稿 → 质量复核</span>
+      <span>工具不替代教师指定的评分标准，也不伪造缺失数据。</span>
+    </div>
+  </footer>
+
+  <!-- 粘贴数据弹窗 -->
+  <div class="modal" id="modal-paste" hidden role="dialog" aria-modal="true" aria-labelledby="paste-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="paste-title">粘贴表格数据</h3>
+        <button class="icon-btn" type="button" data-close-modal aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc">在 Excel / WPS 中选中包含表头的单元格并复制，然后粘贴到下方。支持制表符、逗号或分号分隔，第一行作为列名。</p>
+      <textarea class="paste-area" id="paste-area" spellcheck="false" placeholder="组别	净光合速率&#10;对照	8.2&#10;对照	7.9&#10;强光	11.4&#10;..."></textarea>
+      <div class="modal-foot">
+        <span class="modal-hint">空行会被忽略，原始数值原样保留</span>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close-modal>取消</button>
+          <button class="btn btn-primary" type="button" id="btn-paste-confirm">解析数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用说明弹窗 -->
+  <div class="modal" id="modal-guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <h3 id="guide-title">使用说明</h3>
+        <button class="icon-btn" type="button" data-close-modal aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="guide-body">
+        <p>这个页面把 <code>experiment-report-writer</code> skill 的工作流搬进了浏览器：原始数据只读、不删除任何观测，所有数值都能追溯到同一份数据。</p>
+        <ol class="guide-steps">
+          <li><b>导入数据</b>：拖入或选择 <code>.csv / .tsv / .xlsx</code>，也可以直接从 Excel 粘贴，或先用内置示例体验。</li>
+          <li><b>数据字典与审计</b>：确认分组变量、观测指标、单位与配对键；查看缺失、无法解析、重复行与 IQR 离群标记。</li>
+          <li><b>统计与图表</b>：两组独立数据用 Welch t 检验，配对数据用配对 t 检验，三组及以上用单因素方差分析（不自动做事后比较）；图表为箱线图叠加个体散点或直方图，并自动生成规范图注。</li>
+          <li><b>报告草稿</b>：按“摘要 → 目的 → 原理 → 材料与仪器 → 方法 → 数据处理 → 结果 → 讨论 → 结论 → 参考文献 → 附录”生成可编辑草稿，右侧实时预览，可导出 Word（.docx）或 Markdown。</li>
+          <li><b>质量检查与导出</b>：按清单逐项复核（通过 / 已修正 / 材料不足，待确认），导出 <code>quality_check.md</code> 与交付包（Word、Markdown、图表 PNG、analysis_summary.json、data_audit.csv）。</li>
+        </ol>
+        <div class="guide-notes">
+          <p><b>请留意：</b>工具不会自动判断测量独立性、正态性与方差齐性；离群值只按 IQR 规则标记、不删除；未执行的事后比较、未计算的统计量不会出现在报告里。材料缺失处保留“材料未提供”，需要你依据实验指导书补充。</p>
+          <p><b>隐私：</b>页面没有后端，数据解析、统计计算和文件导出全部在本机浏览器中完成，刷新后仅在本机保留上次的工作进度。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/stats.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/report.js"></script>
+  <script src="assets/js/docx.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
